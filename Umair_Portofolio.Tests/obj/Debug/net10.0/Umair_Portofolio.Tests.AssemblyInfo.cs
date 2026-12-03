@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Umair_Portofolio.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dfc07b468f63c918ebfffdd46df1929fe5789d18")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+66b56fc75fc43804b8ac44ee02a763794cd3cd6d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Umair_Portofolio.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Umair_Portofolio.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
