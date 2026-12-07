@@ -8,8 +8,8 @@ function Navbar() {
             <Link to="/blog">Blog</Link>{" | "}
             <Link to="/login">Inloggen</Link>{" | "}
             <Link to="/register">Registreren</Link>
-        </nav>
+        </nav>       //bepaalt naar welke URL de link verwijst
     );
 }
 
-export default Navbar;
+export default Navbar; //component beschikbaar maken voor andere bestanden.
