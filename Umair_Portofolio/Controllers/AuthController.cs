@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Umair_Portofolio.Dtos;
 using Umair_Portofolio.Services;
@@ -19,23 +20,36 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register(RegisterDto dto)
     {
         var result = await _service.RegisterAsync(dto);
+
         if (!result.Succeeded)
             return BadRequest(result.Errors.Select(e => e.Description));
 
         return Ok(new { message = "Registratie gelukt" });
     }
-        [HttpPost("login")]
+
+    [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto dto)
     {
         var success = await _service.LoginAsync(dto);
-        if (!success) return Unauthorized();
+
+        if (!success)
+            return Unauthorized();
 
         return Ok(new { message = "Ingelogd" });
     }
+
     [HttpPost("logout")]
-public async Task<IActionResult> Logout()
-{
-    await _service.LogoutAsync();
-    return NoContent();
-}
+    public async Task<IActionResult> Logout()
+    {
+        await _service.LogoutAsync();
+        return NoContent();
+    }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var currentUser = await _service.GetCurrentUserAsync(User);
+
+        return Ok(currentUser);
+    }
 }

@@ -1,0 +1,69 @@
+
+import { createContext, useContext, useState, useEffect } from "react";
+
+const AuthContext = createContext(null); //maakt gedeelde plek voor gebruikersgegevens
+
+export function AuthProvider({ children }) {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    async function loadUser() {
+        try {
+            const response = await fetch("/api/auth/me", {
+                credentials: "include"
+            });
+
+            if (!response.ok) {
+                throw new Error("Gebruiker ophalen mislukt.");
+            }
+
+            const data = await response.json();
+
+            if (data.isAuthenticated) {
+                setUser(data);
+            } else {
+                setUser(null);
+            }
+        } catch (error) {
+            console.error(error);
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+async function logout() {
+    const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include"
+    });
+
+    if (!response.ok) {
+        throw new Error("Uitloggen is mislukt.");
+    }
+
+    setUser(null);
+}
+
+    useEffect(() => {
+        loadUser();
+    }, []);
+
+    return (
+        <AuthContext.Provider
+            value={{
+                user,
+                setUser,
+                loading,
+                loadUser,
+                logout
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    return useContext(AuthContext);
+}
