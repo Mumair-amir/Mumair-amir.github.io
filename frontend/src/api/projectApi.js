@@ -1,5 +1,5 @@
 
-export async function getProjects() { //haalt alle projecten op van de backend
+export async function getProjects() { // Haalt alle projecten op
     const response = await fetch("/api/Projects");
 
     if (!response.ok) {
@@ -9,7 +9,7 @@ export async function getProjects() { //haalt alle projecten op van de backend
     return await response.json();
 }
 
-export async function getProjectById(id) { //haalt een specifiek project op van de backend
+export async function getProjectById(id) { // Haalt een specifiek project op basis van het ID
     const response = await fetch(`/api/Projects/${id}`);
 
     if (response.status === 404) {
@@ -21,4 +21,58 @@ export async function getProjectById(id) { //haalt een specifiek project op van 
     }
 
     return await response.json();
+}
+
+// Controleert de reactie van de API bij wijzigingen
+function checkResponse(response, action) {
+    if (response.status === 401) {
+        throw new Error("Je moet ingelogd zijn om dit te doen.");
+    }
+
+    if (response.status === 403) {
+        throw new Error("Je hebt geen rechten. Je hebt de rol Editor of Admin nodig.");
+    }
+
+    if (!response.ok) {
+        throw new Error(`Project ${action} is mislukt.`);
+    }
+}
+
+// Nieuw project aanmaken
+export async function createProject(project) {
+    const response = await fetch("/api/Projects", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify(project)
+    });
+
+    checkResponse(response, "aanmaken");
+    return await response.json();
+}
+
+// Bestaand project aanpassen
+export async function updateProject(id, project) {
+    const response = await fetch(`/api/Projects/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify(project)
+    });
+
+    checkResponse(response, "aanpassen");
+}
+
+// Project verwijderen
+export async function deleteProject(id) {
+    const response = await fetch(`/api/Projects/${id}`, {
+        method: "DELETE",
+        credentials: "include"
+    });
+
+    checkResponse(response, "verwijderen");
 }
