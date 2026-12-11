@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { getCsrfToken } from "../api/csrf";
 
 function Register() {
     const [email, setEmail] = useState("");
@@ -24,8 +25,10 @@ function Register() {
             const response = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
                 },
+                credentials: "include", //antiforgery cookie moet meekomen//
                 body: JSON.stringify({
                     email: email,
                     password: password

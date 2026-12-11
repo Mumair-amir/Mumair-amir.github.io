@@ -1,0 +1,3 @@
+# lokale build mappen niet meesturen naar docker, die worden in de container opnieuw gemaakt
+bin/
+obj/

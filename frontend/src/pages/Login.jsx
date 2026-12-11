@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { getCsrfToken } from "../api/csrf";
 
 function Login() {
     const [email, setEmail] = useState(""); //gegv van gebruiker
@@ -22,7 +23,8 @@ function Login() {
             const response = await fetch("/api/auth/login", { //API aanvraag
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
                 },
                 credentials: "include", //authcoockies kunnen ontvangen worden en meeverzonden worden
                 body: JSON.stringify({

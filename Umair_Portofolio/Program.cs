@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Umair_Portofolio.Data;
 using Umair_Portofolio.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,8 +26,13 @@ return Task.CompletedTask;};
 });
 builder.Services.AddAntiforgery(options => //CSRF bescherming, frontend stuurt token mee in deze header//
 {options.HeaderName = "X-CSRF-TOKEN";
-options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; //Secure bij https (online), lokaal via http werkt het ook//
 options.Cookie.SameSite = SameSiteMode.Strict;
+});
+builder.Services.Configure<ForwardedHeadersOptions>(options => //achter nginx en azure komt het verzoek binnen als http//
+{options.ForwardedHeaders = ForwardedHeaders.XForwardedProto; //lees uit de header of het oorspronkelijke verzoek https was//
+options.KnownIPNetworks.Clear(); //de proxy (nginx) staat in het docker/azure netwerk, niet op localhost//
+options.KnownProxies.Clear();
 });
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>(); // DI instellen//
@@ -36,6 +42,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 //dep incj voor auth service
 
 var app = builder.Build(); //bouwt de app op basis van de configuratie in builder  // rollseeder aanroepen
+app.UseForwardedHeaders(); //als eerste, zodat de rest weet dat het verzoek https was//
 
 await RoleSeeder.SeedAsync(app.Services);
 //maakt de rollen bij het opstraten 

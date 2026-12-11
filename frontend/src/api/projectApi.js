@@ -1,3 +1,4 @@
+import { getCsrfToken } from "./csrf";
 
 export async function getProjects() { // Haalt alle projecten op
     const response = await fetch("/api/Projects");
@@ -43,7 +44,8 @@ export async function createProject(project) {
     const response = await fetch("/api/Projects", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
         },
         credentials: "include",
         body: JSON.stringify(project) 
@@ -58,7 +60,8 @@ export async function updateProject(id, project) {
     const response = await fetch(`/api/Projects/${id}`, {
         method: "PUT",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
         },
         credentials: "include",
         body: JSON.stringify(project)
@@ -71,6 +74,9 @@ export async function updateProject(id, project) {
 export async function deleteProject(id) {
     const response = await fetch(`/api/Projects/${id}`, {
         method: "DELETE",
+        headers: {
+            "X-CSRF-TOKEN": await getCsrfToken()
+        },
         credentials: "include"
     });
 

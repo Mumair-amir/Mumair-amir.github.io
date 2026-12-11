@@ -1,5 +1,6 @@
 
 import { createContext, useContext, useState, useEffect } from "react";
+import { getCsrfToken } from "../api/csrf";
 
 const AuthContext = createContext(null); //maakt gedeelde plek voor gebruikersgegevens
 
@@ -35,6 +36,9 @@ export function AuthProvider({ children }) {
 async function logout() {
     const response = await fetch("/api/auth/logout", {
         method: "POST",
+        headers: {
+            "X-CSRF-TOKEN": await getCsrfToken() //ook uitloggen is een schrijfactie//
+        },
         credentials: "include"
     });
 

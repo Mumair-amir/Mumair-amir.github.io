@@ -1,0 +1,53 @@
+# docker compose: start frontend (web), api en database (db) samen
+# de waarden ${...} komen uit het lokale .env bestand (zie .env.example)
+services:
+  # database: bestaande SQL Server image, gegevens in het benoemde volume
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Vul DB_PASSWORD in het .env bestand in}
+    volumes:
+      - portfolio-data:/var/opt/mssql
+    ports:
+      # alleen bereikbaar vanaf je eigen laptop, nodig voor dotnet ef database update
+      - "127.0.0.1:14330:1433"
+    healthcheck:
+      # controleert of SQL Server verbindingen accepteert
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # api: onze ASP.NET Core API, bouwt met Umair_Portofolio/Dockerfile
+  api:
+    build: ./Umair_Portofolio
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # dubbele underscore = ConnectionStrings:DefaultConnection in .NET
+      # db is de servicenaam, zo vindt de api de database binnen het compose netwerk
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PortfolioDb;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True"
+      # testaccounts voor Admin en Editor (RoleSeeder)
+      SeedUsers__AdminEmail: ${ADMIN_EMAIL}
+      SeedUsers__AdminPassword: ${ADMIN_PASSWORD}
+      SeedUsers__EditorEmail: ${EDITOR_EMAIL}
+      SeedUsers__EditorPassword: ${EDITOR_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy # wacht tot de database echt klaar is
+
+  # web: nginx met de React productiebuild, stuurt /api door naar de api
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8080
+    ports:
+      # alleen de website is open voor de browser: http://localhost:8080
+      - "8080:8080"
+    depends_on:
+      - api
+
+# benoemd volume: blijft bestaan bij compose down en bij nieuwe containers
+volumes:
+  portfolio-data:

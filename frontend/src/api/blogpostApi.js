@@ -1,3 +1,4 @@
+import { getCsrfToken } from "./csrf";
 
 export async function getBlogposts() {
     const response = await fetch("/api/Blogposts");
@@ -43,7 +44,8 @@ export async function createBlogpost(blogpost) {
     const response = await fetch("/api/Blogposts", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
         },
         credentials: "include",
         body: JSON.stringify(blogpost)//zet blogpost om naar JSON
@@ -58,7 +60,8 @@ export async function updateBlogpost(id, blogpost) {
     const response = await fetch(`/api/Blogposts/${id}`, {
         method: "PUT",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": await getCsrfToken() //token tegen CSRF//
         },
         credentials: "include",
         body: JSON.stringify(blogpost)
@@ -71,6 +74,9 @@ export async function updateBlogpost(id, blogpost) {
 export async function deleteBlogpost(id) {
     const response = await fetch(`/api/Blogposts/${id}`, {
         method: "DELETE",
+        headers: {
+            "X-CSRF-TOKEN": await getCsrfToken()
+        },
         credentials: "include"
     });
 
