@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,10 +11,14 @@ using Umair_Portofolio.Data;
 namespace Umair_Portofolio.Tests;
 public class ApiFactory : WebApplicationFactory<Program>
 {
-    private const string TestConnectionString =
-        "Server=localhost\\SQLEXPRESS;Database=PortfolioDb_Test;Trusted_Connection=True;TrustServerCertificate=True";
+    //in github actions komt de connectionstring uit de omgevingsvariabele, lokaal gebruiken we SQLEXPRESS//
+    private static readonly string TestConnectionString =
+        Environment.GetEnvironmentVariable("TEST_CONNECTION_STRING")
+        ?? "Server=localhost\\SQLEXPRESS;Database=PortfolioDb_Test;Trusted_Connection=True;TrustServerCertificate=True";
     public ApiFactory()
     {
+        ClientOptions.BaseAddress = new Uri("https://localhost"); //https, anders stuurt de client de Secure cookies niet mee//
+
         var options = new DbContextOptionsBuilder<AppDbContext>() // testdatabase maken voor de API start//
             .UseSqlServer(TestConnectionString)
             .Options;
@@ -31,10 +36,16 @@ public class ApiFactory : WebApplicationFactory<Program>
             });
         });
     }
+    //client die cookies bewaart en bij schrijfacties zelf een CSRF token meestuurt//
+    public HttpClient CreateCsrfClient()
+    {
+        return CreateDefaultClient(new Uri("https://localhost"), new CsrfHandler(), new CookieContainerHandler());
+    }
+
         // rol = null geeft een anonieme client, anders een ingelogde gebruiker met die rol
     public async Task<HttpClient> CreateClientAsync(string? rol)
     {
-        var client = CreateClient();
+        var client = CreateCsrfClient();
         if (rol is null) return client;
 
         var email = $"{Guid.NewGuid()}@test.nl";

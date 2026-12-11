@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Umair_Portofolio.Dtos;
 using Umair_Portofolio.Services;
 using Microsoft.AspNetCore.Authorization;
+using Umair_Portofolio.Filters;
 
 namespace Umair_Portofolio.Controllers;
 //controller van blogposts
@@ -34,6 +35,7 @@ public class BlogpostsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpPost]
     public async Task<ActionResult<BlogpostDto>> Create(BlogpostCreateDto dto)
     {
@@ -43,6 +45,7 @@ public class BlogpostsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, BlogpostUpdateDto dto) 
                  // werkt asychroon en geeft HTTP antwoord terug//
@@ -54,6 +57,7 @@ public class BlogpostsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

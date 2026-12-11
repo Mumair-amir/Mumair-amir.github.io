@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Umair_Portofolio.Dtos;
 using Umair_Portofolio.Services;
 using Microsoft.AspNetCore.Authorization;
+using Umair_Portofolio.Filters;
 
 namespace Umair_Portofolio.Controllers;
 //controller van projecten
@@ -34,6 +35,7 @@ public class ProjectsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(ProjectCreateDto dto)
     {
@@ -42,6 +44,7 @@ public class ProjectsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, ProjectUpdateDto dto)
     {
@@ -51,6 +54,7 @@ public class ProjectsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [ValidateCsrf] //zonder geldig CSRF token geen wijziging//
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

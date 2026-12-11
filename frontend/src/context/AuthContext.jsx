@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 const AuthContext = createContext(null); //maakt gedeelde plek voor gebruikersgegevens
 
 export function AuthProvider({ children }) {
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(null); // usestate om gegevens op te slaan die kunnen veranderen
     const [loading, setLoading] = useState(true);
 
     async function loadUser() {
@@ -45,7 +45,7 @@ async function logout() {
     setUser(null);
 }
 
-    useEffect(() => {
+    useEffect(() => { //useeffect laadt gegevens op na rederen van de component 
         loadUser();
     }, []);
 

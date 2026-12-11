@@ -1,10 +1,10 @@
 
 import { useState, useEffect } from "react";
-import { useParams } from "react-router"; //leest React Router de parameter uit de URL
+import { useParams } from "react-router"; //leest React Router de parameter uit de URL 
 import { getProjectById } from "../api/projectApi";
 
 function ProjectDetails() {
-    const { id } = useParams(); 
+    const { id } = useParams();  
 
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);

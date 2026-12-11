@@ -55,8 +55,8 @@ function Blog() {
     }, []);
 
     // Maakt een nieuwe blogpost aan.
-    async function handleCreate(event) {
-        event.preventDefault();
+    async function handleCreate(event) { //verwerkt formulier en stuurt alles door naar api
+        event.preventDefault(); //voorkomt reload wnr formulier wordt ingeleverd
         setError("");
         setMessage("");
 
@@ -64,7 +64,7 @@ function Blog() {
             await createBlogpost({
                 titel,
                 inhoud,
-                publicatiedatum: publicatiedatum || null
+                publicatiedatum
             });
 
             // Maakt de invoervelden leeg.
@@ -91,7 +91,7 @@ function Blog() {
             await updateBlogpost(editingId, {
                 titel,
                 inhoud,
-                publicatiedatum: publicatiedatum || null
+                publicatiedatum
             });
 
             setEditingId(null);
@@ -199,6 +199,7 @@ function Blog() {
                                 type="date"
                                 value={publicatiedatum}
                                 onChange={event => setPublicatiedatum(event.target.value)}
+                                required //api verwacht altijd een datum//
                             />
                         </div>
 

@@ -12,7 +12,7 @@ import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 //route bevat alle routes van de website
 //koppelt een URL aan een React-component
-//* vangt alle onbekende urls op
+// vangt alle onbekende urls op
 function App() {
     return (
         <>
@@ -34,6 +34,10 @@ function App() {
                     <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
+
+            <footer> {/* deze tekst passen we aan voor de tweede publicatie */}
+                <p>Portfolio van Umair Amir - versie 1</p>
+            </footer>
         </>
     );
 }

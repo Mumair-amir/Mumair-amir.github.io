@@ -13,12 +13,20 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     builder.Services.AddIdentity<IdentityUser, IdentityRole>().AddEntityFrameworkStores<AppDbContext>();//wachtwoord restricties zijn hier handig
     //regis Identity en opslaan via efcore//
 builder.Services.ConfigureApplicationCookie(options =>  //past de instellingen aan van de cookie die AddIdentity heeft aangemaakt.
-{options.Events.OnRedirectToLogin = context =>
+{options.Cookie.HttpOnly = true; //javascript kan de inlogcookie niet uitlezen//
+options.Cookie.SecurePolicy = CookieSecurePolicy.Always; //cookie alleen via HTTPS meesturen//
+options.Cookie.SameSite = SameSiteMode.Strict; //cookie niet meesturen vanaf andere websites//
+options.Events.OnRedirectToLogin = context =>
 { context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 return Task.CompletedTask; };
 options.Events.OnRedirectToAccessDenied=context=>
 {context.Response.StatusCode=StatusCodes.Status403Forbidden; // stuur onauto gebruikers door naar een login page
 return Task.CompletedTask;};
+});
+builder.Services.AddAntiforgery(options => //CSRF bescherming, frontend stuurt token mee in deze header//
+{options.HeaderName = "X-CSRF-TOKEN";
+options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+options.Cookie.SameSite = SameSiteMode.Strict;
 });
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>(); // DI instellen//

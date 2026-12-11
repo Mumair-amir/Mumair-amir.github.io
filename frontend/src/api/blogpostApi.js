@@ -46,7 +46,7 @@ export async function createBlogpost(blogpost) {
             "Content-Type": "application/json"
         },
         credentials: "include",
-        body: JSON.stringify(blogpost)
+        body: JSON.stringify(blogpost)//zet blogpost om naar JSON
     });
 
     checkResponse(response, "aanmaken");

@@ -9,42 +9,40 @@ import {
 } from "../api/projectApi";
 import { useAuth } from "../context/AuthContext";
 
-function Projects() {
-    // Bewaart de projecten die de API terugstuurt.
+function Projects() { //react component die de projectenpagina weergeeft
+    // Bewaart de projecten die de API terugstuurt
     const [projects, setProjects] = useState([]);
 
-    // Houdt bij of de projecten nog worden geladen.
+    // Houdt bij of de projecten nog worden geladen
     const [loading, setLoading] = useState(true);
-
-    // Bewaart eventuele foutmeldingen.
+    // Bewaart eventuele foutmeldingen
     const [error, setError] = useState("");
 
-    // Bewaart eventuele succesmeldingen.
+    // Bewaart eventuele succesmeldingen
     const [message, setMessage] = useState("");
 
-    // Haalt de ingelogde gebruiker op.
+    // Haalt de ingelogde gebruiker op
     const { user } = useAuth();
-
-    // Bewaart welk project wordt aangepast.
+    // Bewaart welk project wordt aangepast
     const [editingId, setEditingId] = useState(null);
-
-    // Controleert of de gebruiker projecten mag beheren.
+    // Controleert of de gebruiker projecten mag beheren
     const canManage = user?.roles?.some(
         role => role === "Editor" || role === "Admin"
     );
 
-    // Bewaart de ingevulde projectgegevens.
+    // Bewaart de ingevulde projectgegevens
     const [titel, setTitel] = useState("");
     const [beschrijving, setBeschrijving] = useState("");
     const [categorie, setCategorie] = useState("");
     const [gitHubUrl, setGitHubUrl] = useState("");
     const [datum, setDatum] = useState("");
 
-    // Haalt alle projecten op uit de API.
+    // Haalt alle projecten op uit de API
     async function loadProjects() {
         try {
             const data = await getProjects();
-            setProjects(data);
+            setProjects(data); //zet de opgehaalde projecten in de state 
+            //opgeslagen in react met usestate
         } catch (error) {
             setError(error.message);
         } finally {
@@ -52,13 +50,13 @@ function Projects() {
         }
     }
 
-    useEffect(() => {
-        loadProjects();
+    useEffect(() => { //voert code uit onder omstandigheden (verandering)
+        loadProjects(); //uitvoeren wnr pagina voor t eerst wordt geladen
     }, []);
 
     // Maakt een nieuw project aan.
-    async function handleCreate(event) {
-        event.preventDefault();
+    async function handleCreate(event) { //verwerkt formulier en stuurt alles door naar api
+        event.preventDefault(); //voorkomt reload wnr formulier wordt ingeleverd
         setError("");
         setMessage("");
 
@@ -67,8 +65,8 @@ function Projects() {
                 titel,
                 beschrijving,
                 categorie,
-                gitHubUrl: gitHubUrl || null,
-                datum: datum || null
+                gitHubUrl, //lege tekst i.p.v. null, de api verwacht een string//
+                datum
             });
 
             // Maakt de invoervelden leeg.
@@ -98,8 +96,8 @@ function Projects() {
                 titel,
                 beschrijving,
                 categorie,
-                gitHubUrl: gitHubUrl || null,
-                datum: datum || null
+                gitHubUrl,
+                datum
             });
 
             setEditingId(null);
@@ -170,7 +168,7 @@ function Projects() {
         <section>
             <h1>Mijn projecten</h1>
 
-            {/* Toon eventuele fout- en succesmeldingen. */}
+            {/* Toon fout en succesmeldingen. */}
             {error && <p role="alert">{error}</p>}
             {message && <p role="status">{message}</p>}
 
@@ -181,13 +179,13 @@ function Projects() {
                         {editingId ? "Project aanpassen" : "Nieuw project toevoegen"}
                     </h2>
 
-                    <form onSubmit={editingId ? handleUpdate : handleCreate}>
+                    <form onSubmit={editingId ? handleUpdate : handleCreate}> 
                         <div>
                             <label htmlFor="titel">Titel</label>
                             <input
                                 id="titel"
                                 value={titel}
-                                onChange={event => setTitel(event.target.value)}
+                                onChange={event => setTitel(event.target.value)} //react veranderd waarde wnr gebr iets invult
                                 required
                             />
                         </div>
@@ -229,6 +227,7 @@ function Projects() {
                                 type="date"
                                 value={datum}
                                 onChange={event => setDatum(event.target.value)}
+                                required //api verwacht altijd een datum//
                             />
                         </div>
 

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Umair_Portofolio.Dtos;
 using Umair_Portofolio.Services;
+using Umair_Portofolio.Filters;
 
 namespace Umair_Portofolio.Controllers;
 
@@ -17,6 +18,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [ValidateCsrf]
     public async Task<IActionResult> Register(RegisterDto dto)
     {
         var result = await _service.RegisterAsync(dto);
@@ -28,6 +30,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [ValidateCsrf]
     public async Task<IActionResult> Login(LoginDto dto)
     {
         var success = await _service.LoginAsync(dto);
@@ -39,6 +42,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
+    [ValidateCsrf]
     public async Task<IActionResult> Logout()
     {
         await _service.LogoutAsync();

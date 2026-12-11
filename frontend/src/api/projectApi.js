@@ -10,7 +10,7 @@ export async function getProjects() { // Haalt alle projecten op
 }
 
 export async function getProjectById(id) { // Haalt een specifiek project op basis van het ID
-    const response = await fetch(`/api/Projects/${id}`);
+    const response = await fetch(`/api/Projects/${id}`); //fetch haalt gegevens op van de API
 
     if (response.status === 404) {
         throw new Error("Project niet gevonden.");
@@ -46,7 +46,7 @@ export async function createProject(project) {
             "Content-Type": "application/json"
         },
         credentials: "include",
-        body: JSON.stringify(project)
+        body: JSON.stringify(project) 
     });
 
     checkResponse(response, "aanmaken");

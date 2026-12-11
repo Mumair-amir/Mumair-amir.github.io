@@ -1,0 +1,14 @@
+# build bestanden van .NET, worden opnieuw gemaakt bij bouwen
+bin/
+obj/
+
+# frontend pakketten en build
+node_modules/
+dist/
+
+# lokale geheimen, NOOIT in git
+.env
+
+# instellingen van visual studio
+.vs/
+*.user
