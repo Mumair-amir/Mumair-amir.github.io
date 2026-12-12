@@ -35,7 +35,7 @@ function App() {
                 </Routes>
             </main>
 
-            <footer> {/* deze tekst passen we aan voor de tweede publicatie */}
+            <footer> {/* deze tekst aanpassen voor de tweede publicatie */}
                 <p>Portfolio van Umair Amir - versie 2</p>
             </footer>
         </>
