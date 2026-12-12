@@ -1,0 +1,110 @@
+# Portfolio CI en CD
+# verify  = backendtests + React productiebuild (bij elke push, pull request of handmatige start)
+# publish = twee images bouwen en in Azure Container Registry zetten (alleen vanaf main, na verify)
+# deploy  = Azure Container Apps bijwerken naar de nieuwe images (na publish)
+# faalt verify, dan worden publish en deploy NIET uitgevoerd
+
+name: Portfolio CI en CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # handmatig starten via het tabblad Actions
+
+permissions:
+  id-token: write # nodig om zonder wachtwoord bij azure in te loggen (OIDC)
+  contents: read
+
+env:
+  # deze waarden staan in GitHub bij Settings > Secrets and variables > Actions > Variables
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+  API_APP: portfolio-api
+  WEB_APP: portfolio-web
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # de tests hebben een echte SQL Server nodig, die starten we als container op de runner
+      # het wachtwoord wordt hier willekeurig gemaakt, er staat dus geen wachtwoord in de repository
+      - name: Testdatabase starten
+        run: |
+          PW="Aa1!$(openssl rand -hex 12)"
+          echo "::add-mask::$PW"
+          docker run -d --name testdb -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$PW" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "TEST_CONNECTION_STRING=Server=127.0.0.1,1433;Database=PortfolioDb_Test;User Id=sa;Password=$PW;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do
+            docker exec testdb /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$PW" -C -Q "SELECT 1" && break
+            sleep 2
+          done
+
+      - name: Backendtests
+        run: dotnet test Umair_Portofolio.slnx -c Release
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: React-build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+  publish:
+    needs: verify # wacht op verify, faalt verify dan stopt het hier
+    # alleen vanaf main (geen pull request) en pas als de registry is ingesteld
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ACR_NAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Inloggen bij de registry
+        run: az acr login --name "$ACR_NAME"
+
+      # de tag is de commit (GITHUB_SHA), zo is elke image terug te leiden naar een commit
+      - name: API-image bouwen en pushen
+        run: |
+          docker build -t "$ACR_NAME.azurecr.io/portfolio-api:$GITHUB_SHA" ./Umair_Portofolio
+          docker push "$ACR_NAME.azurecr.io/portfolio-api:$GITHUB_SHA"
+
+      - name: Frontend-image bouwen en pushen
+        run: |
+          docker build -t "$ACR_NAME.azurecr.io/portfolio-web:$GITHUB_SHA" ./frontend
+          docker push "$ACR_NAME.azurecr.io/portfolio-web:$GITHUB_SHA"
+
+  deploy:
+    needs: publish
+    # pas aanzetten als de container apps in azure bestaan (variabele DEPLOY_ENABLED = true)
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Container Apps extensie installeren
+        run: az extension add --name containerapp --upgrade
+
+      # azure maakt een nieuwe revision met de nieuwe image en start die
+      - name: Nieuwe API-versie
+        run: az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" --image "$ACR_NAME.azurecr.io/portfolio-api:$GITHUB_SHA"
+
+      - name: Nieuwe frontend-versie
+        run: az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" --image "$ACR_NAME.azurecr.io/portfolio-web:$GITHUB_SHA"
