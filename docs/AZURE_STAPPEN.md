@@ -2,7 +2,15 @@
 
 Deze stappen doe je één keer in de [Azure Portal](https://portal.azure.com). Daarna publiceert de GitHub Actions-workflow (`.github/workflows/ci-cd.yml`) elke nieuwe versie.
 
-Gebruik voor **alle** onderdelen dezelfde regio. Azure for Students staat niet elke regio toe. Krijg je een foutmelding over de regio, kies dan bijvoorbeeld *Sweden Central* of *North Europe*.
+Azure for Students staat niet elke regio toe. Welke regio's mogen, zie je bij **Policy → Assignments → Allowed resource deployment regions → Parameters**. Voor SQL-servers geldt daarbovenop nog een eigen beperking per regio.
+
+Gebruikte regio's in dit project:
+
+| Onderdeel | Regio | Waarom |
+|---|---|---|
+| Container Registry | Germany West Central | dichtbij, wordt alleen gebruikt bij publiceren |
+| SQL-server en database | France Central | Germany West Central was voor SQL niet toegestaan |
+| Container Apps en managed identity | France Central | dezelfde regio als de database, zodat API en database dicht bij elkaar staan |
 
 ## Namen die we gebruiken
 
