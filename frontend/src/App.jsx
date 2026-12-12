@@ -36,7 +36,7 @@ function App() {
             </main>
 
             <footer> {/* deze tekst passen we aan voor de tweede publicatie */}
-                <p>Portfolio van Umair Amir - versie 1</p>
+                <p>Portfolio van Umair Amir - versie 2</p>
             </footer>
         </>
     );
