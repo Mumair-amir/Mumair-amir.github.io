@@ -12,6 +12,8 @@ Gebruikte regio's in dit project:
 | SQL-server en database | France Central | Germany West Central was voor SQL niet toegestaan |
 | Container Apps en managed identity | France Central | dezelfde regio als de database, zodat API en database dicht bij elkaar staan |
 
+Live: frontend `https://portfolio-web.wonderfulfield-3a747372.francecentral.azurecontainerapps.io`
+
 ## Namen die we gebruiken
 
 | Onderdeel | Naam | Opmerking |
@@ -108,8 +110,9 @@ Controleer in de registry onder **Services → Repositories** dat `portfolio-api
      - `SeedUsers__EditorEmail` = jouw editor-e-mail
 4. Tabblad **Ingress**:
    - Ingress: **Enabled**
-   - Ingress traffic: **Limited to Container Apps Environment** (de API is niet rechtstreeks vanaf internet bereikbaar)
-   - Insecure connections: **uit** (een express-omgeving staat alleen HTTPS toe, ook intern)
+   - Ingress traffic: **Accepting traffic from anywhere**. In een *express*-omgeving (Azure for Students) routeert Azure geen verkeer tussen apps via interne ingress; met *Limited to Container Apps Environment* krijgt nginx alleen `404 Not found`. De API blijft beveiligd: schrijven vereist login, de rol Editor/Admin en een geldig CSRF-token.
+     Achteraf aanpassen kan in Cloud Shell: `az containerapp ingress update -g rg-portfolio -n portfolio-api --type external`
+   - Insecure connections: **uit** (een express-omgeving staat alleen HTTPS toe)
    - Target port: **8080**
 5. **Review + create** → **Create**. (De eerste start mag mislukken: de connectionstring ontbreekt nog.)
 6. Open `portfolio-api` → **Settings → Secrets** → **Add**:
@@ -126,7 +129,7 @@ Controleer in de registry onder **Services → Repositories** dat `portfolio-api
 ## Stap 9 – Container App voor de frontend
 1. **Container Apps** → **Create** → naam `portfolio-web`, **dezelfde** environment `cae-portfolio`.
 2. Tabblad **Container**: registry `portfolioumair`, image `portfolio-web`, de commit-tag, Admin credentials, kleinste CPU/memory.
-   - Environment variable: `API_URL` = het **interne HTTPS-adres** van de API: open `portfolio-api` → **Overview** → *Application Url* (`https://portfolio-api.internal.<...>.azurecontainerapps.io`). nginx stuurt `/api` via HTTPS door naar dit adres.
+   - Environment variable: `API_URL` = het **HTTPS-adres** van de API: open `portfolio-api` → **Overview** → *Application Url* (`https://portfolio-api.<...>.francecentral.azurecontainerapps.io`, zonder `/` aan het eind). nginx stuurt `/api` via HTTPS door naar dit adres. Gebruik niet de korte naam `http://portfolio-api`: die bestaat niet in een express-omgeving en nginx start dan niet (`host not found in upstream`).
 3. Tabblad **Ingress**: Enabled, **Accepting traffic from anywhere**, Insecure connections **niet** toestaan, target port **8080**.
 4. **Review + create** → **Create**.
 5. **Scale**: min `0`, max `1`.
