@@ -97,7 +97,7 @@ Controleer in de registry onder **Services → Repositories** dat `portfolio-api
 
 ## Stap 8 – Container App voor de API
 1. Zoek **Container Apps** → **Create**.
-2. Basics: resource group `rg-portfolio`, naam `portfolio-api`, regio, Container Apps environment → **Create new** → naam `cae-portfolio` (Consumption only).
+2. Basics: resource group `rg-portfolio`, naam `portfolio-api`, regio, Container Apps environment → **Create new** → naam `cae-portfolio`, zone redundancy **Disabled**, tabblad **Monitoring** → Logs destination **Don't save logs**. (Azure for Students krijgt een *express*-omgeving; die ondersteunt Azure Monitor-logs niet. Live logs zie je nog steeds via **Monitoring → Log stream** bij de app.)
 3. Tabblad **Container**:
    - zet *Use quickstart image* **uit**
    - Image source: **Azure Container Registry**, registry `portfolioumair`, image `portfolio-api`, tag: de enige tag (de commit)
@@ -109,7 +109,7 @@ Controleer in de registry onder **Services → Repositories** dat `portfolio-api
 4. Tabblad **Ingress**:
    - Ingress: **Enabled**
    - Ingress traffic: **Limited to Container Apps Environment** (de API is niet rechtstreeks vanaf internet bereikbaar)
-   - Insecure connections: **Allowed** (alleen intern, nginx praat via http met de API)
+   - Insecure connections: **uit** (een express-omgeving staat alleen HTTPS toe, ook intern)
    - Target port: **8080**
 5. **Review + create** → **Create**. (De eerste start mag mislukken: de connectionstring ontbreekt nog.)
 6. Open `portfolio-api` → **Settings → Secrets** → **Add**:
@@ -126,7 +126,7 @@ Controleer in de registry onder **Services → Repositories** dat `portfolio-api
 ## Stap 9 – Container App voor de frontend
 1. **Container Apps** → **Create** → naam `portfolio-web`, **dezelfde** environment `cae-portfolio`.
 2. Tabblad **Container**: registry `portfolioumair`, image `portfolio-web`, de commit-tag, Admin credentials, kleinste CPU/memory.
-   - Environment variable: `API_URL` = `http://portfolio-api` (binnen de environment vinden apps elkaar op hun naam)
+   - Environment variable: `API_URL` = het **interne HTTPS-adres** van de API: open `portfolio-api` → **Overview** → *Application Url* (`https://portfolio-api.internal.<...>.azurecontainerapps.io`). nginx stuurt `/api` via HTTPS door naar dit adres.
 3. Tabblad **Ingress**: Enabled, **Accepting traffic from anywhere**, Insecure connections **niet** toestaan, target port **8080**.
 4. **Review + create** → **Create**.
 5. **Scale**: min `0`, max `1`.
